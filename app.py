@@ -1,3 +1,6 @@
+import os
+import urllib.request
+import tensorflow as tf
 from flask import Flask, render_template, request
 import tensorflow as tf
 import numpy as np
@@ -9,8 +12,14 @@ app = Flask(__name__)
 UPLOAD_FOLDER = "static/uploads"
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 
-# Load model
-model = tf.keras.models.load_model("dfu_risk_model.keras")
+MODEL_URL = "https://github.com/dhana-rajeswari/hackthon/releases/download/v1.0/dfu_risk_model.keras"
+MODEL_PATH = "dfu_risk_model.keras"
+
+if not os.path.exists(MODEL_PATH):
+    print("Downloading model...")
+    urllib.request.urlretrieve(MODEL_URL, MODEL_PATH)
+
+model = tf.keras.models.load_model(MODEL_PATH)
 
 labels = ["Low Risk", "Moderate Risk", "High Risk"]
 
@@ -44,4 +53,5 @@ def index():
 if __name__ == "__main__":
     os.makedirs(UPLOAD_FOLDER, exist_ok=True)
     app.run(host="0.0.0.0", port=10000)
+
 
